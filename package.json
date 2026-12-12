@@ -1,6 +1,6 @@
 {
   "name": "thefinals-toolbox",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "THE FINALS Toolbox — offline companion app ready for Android APK export via Capacitor",
   "private": true,
   "scripts": {
