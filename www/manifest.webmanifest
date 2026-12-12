@@ -1,0 +1,19 @@
+{
+  "name": "THE FINALS Toolbox",
+  "short_name": "TF Toolbox",
+  "description": "Offline companion toolbox for THE FINALS: Weapon & Mode Randomizer, Strategy Notebook, and Steal SFX & Timer.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E8112D",
+  "theme_color": "#E8112D",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

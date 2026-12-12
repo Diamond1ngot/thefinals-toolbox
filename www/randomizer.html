@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>✨🔥 THE FINALS SUPER RANDOMIZER 3000 🔥✨</title>
+    <style>
+        @keyframes rainbow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes blink { 0%, 100% { opacity: 1; color: #ff00ff; } 50% { opacity: 0; color: #00ffff; } }
+        
+        @keyframes shake { 
+            0% { transform: translate(0.5px, 0.5px) rotate(0deg); } 
+            10% { transform: translate(-0.5px, -1px) rotate(-0.5deg); } 
+            20% { transform: translate(-1px, 0px) rotate(0.5deg); } 
+            30% { transform: translate(1px, 1px) rotate(0deg); } 
+            40% { transform: translate(0.5px, -0.5px) rotate(0.5deg); } 
+            50% { transform: translate(-0.5px, 1px) rotate(-0.5deg); } 
+            60% { transform: translate(-1px, 0.5px) rotate(0deg); } 
+            70% { transform: translate(1px, 0.5px) rotate(-0.5deg); } 
+            80% { transform: translate(-0.5px, -0.5px) rotate(0.5deg); } 
+            90% { transform: translate(0.5px, 1px) rotate(0deg); } 
+            100% { transform: translate(0.5px, -1px) rotate(-0.5deg); } 
+        }
+        
+        @keyframes explode { 0% { transform: scale(0.1) rotate(-45deg); opacity: 0; } 50% { transform: scale(1.3) rotate(10deg); } 75% { transform: scale(0.9) rotate(-5deg); } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        
+        body {
+            font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0; 
+            height: 100vh; 
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            background-size: 400% 400%;
+            animation: rainbow 1.5s ease infinite; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            
+            -webkit-tap-highlight-color: transparent; 
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: none; 
+            overscroll-behavior: none; 
+        }
+        
+        .container {
+            background: #00ffcc;
+            border: 8px dotted #ff00ff; 
+            border-radius: 20px;
+            padding: 8px 12px;
+            box-shadow: 15px 15px 0px #ffff00, -15px -15px 0px #0000ff, inset 0 0 30px rgba(255,255,255,0.8);
+            width: 95%;
+            max-width: 500px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            margin: 5px 0;
+            box-sizing: border-box;
+            animation: pulse 1s infinite alternate; 
+        }
+        
+        h1 { 
+            font-size: clamp(1.8rem, 6vh, 3.5rem); 
+            animation: shake 0.2s infinite; 
+            text-shadow: 3px 3px 0px #000, 5px 5px 0px #fff, -2px -2px 0px #00f; 
+            color: #ff0000; 
+            margin: 0; 
+            line-height: 1; 
+            letter-spacing: -1px;
+        }
+        
+        .subtitle { 
+            font-size: clamp(1rem, 3vh, 1.5rem); 
+            animation: blink 0.3s infinite; 
+            font-weight: 900; 
+            background-color: #000; 
+            color: #00ffff;
+            padding: 3px; 
+            margin: 0; 
+            border: 3px dashed #fff; 
+            transform: rotate(-2deg);
+        }
+        
+        button {
+            background: linear-gradient(to right, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            background-size: 400% 400%;
+            animation: rainbow 2s ease infinite;
+            border: 6px outset #fff;
+            border-radius: 40px;
+            color: #000;
+            padding: 10px;
+            font-size: clamp(1.2rem, 4.5vh, 2.2rem);
+            font-family: "Comic Sans MS", inherit;
+            font-weight: 900;
+            cursor: pointer;
+            text-shadow: 1px 1px 0px #fff;
+            margin: 0;
+            box-shadow: 0px 8px 0px #333;
+            transition: all 0.1s;
+            width: 100%;
+            text-transform: uppercase;
+            touch-action: manipulation;
+        }
+        button:active { transform: translateY(8px); box-shadow: 0px 0px 0px #333; }
+        
+        .result-box {
+            background: repeating-radial-gradient(circle, #ff0000, #ff0000 10px, #ffff00 10px, #ffff00 20px);
+            border: 5px double #000;
+            padding: 5px;
+            margin: 0;
+            border-radius: 12px;
+            box-shadow: inset 0px 0px 20px #000, 0 0 10px #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 10vh; 
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+        
+        .result { 
+            position: relative;
+            z-index: 2;
+            font-size: clamp(1.2rem, 4.5vh, 2.2rem); 
+            font-weight: 900; 
+            color: #00ffcc; 
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 15px #fff; 
+            line-height: 1.1; 
+        }
+        
+        .super-pop { animation: explode 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; color: #ff00ff; }
+        
+        .scrolling-text {
+            background: #ffff00;
+            color: #ff0000;
+            font-size: clamp(1rem, 3.5vh, 1.8rem);
+            font-weight: 900;
+            padding: 5px 0;
+            border-top: 5px solid #000;
+            border-bottom: 5px solid #000;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .scrolling-text span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 8s linear infinite;
+            text-shadow: 2px 2px 0px #fff, 3px 3px 0px #000;
+        }
+        
+        .scrolling-text.reverse span {
+            animation-direction: reverse;
+            animation-duration: 6s;
+            background: #ff00ff;
+            color: #00ffff;
+            border-top: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="scrolling-text">
+        <span>🔥🔥🔥 BEST APP IN THE WORLD 2027 🔥🔥🔥 MEGA EPIC SUPER COOL 🔥🔥🔥</span>
+    </div>
+    
+    <div class="container">
+        <h1>🌟 MEGA FINALS 🌟</h1>
+        <div class="subtitle">💥 THE ULTIMATE CHOICE 💥</div>
+        
+        <button onclick="rollRandom('modeResult', modes, 'MODE: ')">🚀 PUSH IT! (MODE) 🚀</button>
+        <div class="result-box">
+            <div id="modeResult" class="result">???</div>
+        </div>
+        
+        <button onclick="rollRandom('weaponResult', weapons, 'GUN: ')">⚡ SMASH IT! (WEAPON) ⚡</button>
+        <div class="result-box">
+            <div id="weaponResult" class="result">???</div>
+        </div>
+    </div>
+
+    <div class="scrolling-text reverse">
+        <span>⭐⭐⭐ ALWAYS A WINNER ⭐⭐⭐ LET'S GOOOO ⭐⭐⭐ 100% SKILL ⭐⭐⭐</span>
+    </div>
+
+    <script>
+        document.body.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+
+        const modes = ["Quick Cash", "Point Break", "Team Deathmatch", "Power Shift", "Solo Showdown", "Cashout", "Ranked Cashout"];
+        const weapons = [
+            "93R (Light)", "ARN-220 (Light)", "Dagger (Light)", "LH1 (Light)", "M11 (Light)", "M26 Matter (Light)", "Recurve Bow (Light)", "SH1900 (Light)", "SR-84 (Light)", "Sword (Light)", "Throwing Knives (Light)", "V9S (Light)", "XP-54 (Light)",
+            "AKM (Medium)", "CB-01 Repeater (Medium)", "Cerberus 12GA (Medium)", "Chimera XB (Medium)", "CL-40 (Medium)", "Dual Blades (Medium)", "FAMAS (Medium)", "FCAR (Medium)", "Model 1887 (Medium)", "P90 (Medium)", "Pike-556 (Medium)", "R.357 (Medium)", "Riot Shield (Medium)",
+            ".50 Akimbo (Heavy)", "BFR Titan (Heavy)", "Flamethrower (Heavy)", "KS-23 (Heavy)", "Lewis Gun (Heavy)", "M134 Minigun (Heavy)", "M60 (Heavy)", "MGL32 (Heavy)", "SA1216 (Heavy)", "ShAK-50 (Heavy)", "Sledgehammer (Heavy)", "Spear (Heavy)"
+        ];
+
+        let isRolling = { modeResult: false, weaponResult: false };
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+        }
+
+        function playTick() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'sawtooth'; 
+            osc.frequency.setValueAtTime(1000 + Math.random() * 500, audioCtx.currentTime); 
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        function playWinSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'square';
+            
+            const now = audioCtx.currentTime;
+            osc.frequency.setValueAtTime(880, now); 
+            osc.frequency.exponentialRampToValueAtTime(110, now + 1); 
+            
+            gainNode.gain.setValueAtTime(0.3, now);
+            gainNode.gain.linearRampToValueAtTime(0, now + 1);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(now + 1);
+        }
+
+        function triggerVibration(pattern) {
+            if ("vibrate" in navigator) {
+                try { navigator.vibrate(pattern); } catch (e) {}
+            }
+        }
+
+        function rollRandom(elementId, array, prefix) {
+            initAudio();
+            if (isRolling[elementId]) return;
+            isRolling[elementId] = true;
+
+            const el = document.getElementById(elementId);
+            el.classList.remove('super-pop');
+            
+            let iterations = 0;
+            const maxIterations = 60; 
+            
+            document.body.style.animation = "shake 0.15s infinite"; 
+            
+            // 修复：绝大多数手机马达无法响应 15ms 的启停，会被系统忽略或糊成一体。
+            // 改为 30ms 振动 + 30ms 停止，保持了极快的手感，且能被硬件准确执行。
+            const vibPattern = [];
+            // 总时长保持一致 (60次 * 30ms = 1800ms)，每周期 60ms，共需 30 次循环
+            for (let i = 0; i < maxIterations / 2; i++) { 
+                vibPattern.push(30, 30); 
+            }
+            triggerVibration(vibPattern);
+            
+            const interval = setInterval(() => {
+                el.innerText = prefix + array[Math.floor(Math.random() * array.length)] + "!!!";
+                iterations++;
+                
+                playTick();
+                
+                if (iterations >= maxIterations) {
+                    clearInterval(interval);
+                    const finalResult = array[Math.floor(Math.random() * array.length)];
+                    el.innerText = prefix + finalResult + "!!!";
+                    void el.offsetWidth;
+                    el.classList.add('super-pop');
+                    document.body.style.animation = "rainbow 0.5s ease infinite"; 
+                    
+                    setTimeout(() => {
+                        document.body.style.animation = "rainbow 1.5s ease infinite"; 
+                    }, 2000);
+                    
+                    triggerVibration(300); 
+                    playWinSound(); 
+                    
+                    isRolling[elementId] = false;
+                }
+            }, 30);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "appId": "com.thefinals.toolbox",
+  "appName": "THE FINALS Toolbox",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#E8112D",
+  "android": {
+    "backgroundColor": "#E8112D",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "backgroundColor": "#E8112D",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#E8112D",
+      "showSpinner": false
+    }
+  }
+}

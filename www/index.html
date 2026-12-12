@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#E8112D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>THE FINALS Toolbox</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= SVG ICON SPRITE ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M1.5 21.5 9.6 2.5h4.8l8.1 19h-5.1L12 8.9 6.6 21.5z"/><path d="M10.4 21.5l2.7-6.3 2.7 6.3z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="12" rx="1"/><path d="M8 8V4.5h8V8"/><path d="M2.5 13.5h19"/><path d="M10 12v3.5h4V12"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 17v-5"/><path d="M10.5 17V6"/><path d="M15 17v-8"/><path d="M19.5 17V3.5"/></symbol>
+    <symbol id="i-options" viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-notebook" viewBox="0 0 24 24"><path d="M6.5 2.5H17a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6.5z"/><path d="M3.5 6.5h3M3.5 12h3M3.5 17.5h3"/><path d="M10 7.5h5.5M10 11.5h5.5M10 15.5h3"/></symbol>
+    <symbol id="i-cashbox" viewBox="0 0 24 24"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4"/><path d="M12 11.5v9"/><path d="M6.5 13.2l3 1.5M14.5 14.7l3-1.5"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8"/><path d="M9.5 2.5h5"/><path d="M18.5 6.5l1.5-1.5"/></symbol>
+    <symbol id="i-attack" viewBox="0 0 24 24"><path d="M14.5 17.5 3.5 6.5V3.5h3l11 11"/><path d="M13 19l6-6"/><path d="M16 16l4.5 4.5"/><path d="M9.5 6.5l4-3h3v3l-3 4"/><path d="M5 19l3.5-3.5"/><path d="M3.5 20.5l2-2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4.2 11.5c.9.8 1.2 1.6 1.2 2.5v.5h6v-.5c0-.9.3-1.7 1.2-2.5A6.5 6.5 0 0 0 12 2.5z"/><path d="M12 7v4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6.5h17"/><path d="M9 6.5v-3h6v3"/><path d="M5.5 6.5l1 14h11l1-14"/><path d="M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-2a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v2a4 4 0 0 1-4 4H4"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5v-7a1.5 1.5 0 0 1 3 0v7"/><path d="M14 10.5v-5a1.5 1.5 0 0 1 3 0v6"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.2a6.8 6.8 0 0 1-5.4-2.7l-3.1-4a1.6 1.6 0 0 1 2.4-2.1L8 15"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 7V4.5h14V7"/><path d="M12 4.5v15"/><path d="M9 19.5h6"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M3.5 20.5l1-4.5L16 4.5l3.5 3.5L8 19.5z"/><path d="M13.5 7l3.5 3.5"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8 20.5h12"/><path d="M5 15l9.5-9.5a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L10 20.5H8.5z"/><path d="M9 11l5.5 5.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5l-5-5 5-5"/><path d="M4 9.5h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-vibrate" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="1.5"/><path d="M4.5 8v8M19.5 8v8M1.5 10v4M22.5 10v4"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3.5 9v6h4l5 4V5l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><path d="M2.5 12h4l3-7.5 4.5 15 3-7.5h4.5"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3.5"/><path d="M7.5 8L12 3.5 16.5 8"/><path d="M4 14v6.5h16V14"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3.5V15"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 14v6.5h16V14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 3.5v5h5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.3v.4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h7l-1 8.5 9-11.5h-7z"/></symbol>
+    <symbol id="i-hex" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 8v8M8 10.2l8 3.6"/></symbol>
+    <symbol id="i-heavy" viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21.5V3.5"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.4.6-4.9 4.3 1.5 6.3L12 16.8 6.2 20l1.5-6.3-4.9-4.3 6.4-.6z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-revive" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7.2 4.5 4.5 0 0 1 20 10c0 5.7-8 10.5-8 10.5z"/><path d="M12 10v5M9.5 12.5h5"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.6V20h3v-2h4v2h3v-3.4c1.8-1.2 3-3 3-5.6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.6" fill="currentColor"/><circle cx="15" cy="11.5" r="1.6" fill="currentColor"/><path d="M12 14v1.5"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.2C14.1 8.4 13.2 8 12 8c-1.5 0-2.5.8-2.5 1.9 0 2.6 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.7 1.9-1.2 0-2.2-.5-2.7-1.4"/><path d="M12 6.3V8M12 15.8v1.9"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8.5A2 2 0 0 1 5 6.5h2.4l1.5-2h6.2l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15.5l-5-5L7.5 19"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  </defs>
+</svg>
+
+<div class="bg-layer"><svg class="bg-mark ic fill"><use href="#i-logo"/></svg></div>
+
+<!-- ================= SPLASH ================= -->
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="splash-mark"><svg class="ic fill"><use href="#i-logo"/></svg></div>
+    <div class="splash-title">THE FINALS</div>
+    <div class="splash-sub">TOOLBOX</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="ic fill"><use href="#i-logo"/></svg></div>
+      <div class="brand-text"><span class="brand-title">THE FINALS</span><span class="brand-sub">TOOLBOX</span></div>
+    </div>
+    <div class="page-chip" id="pageChip">HOME</div>
+  </header>
+
+  <main id="views">
+    <!-- HOME -->
+    <section class="view active" data-view="home" id="view-home">
+      <div class="card hero rise" style="--i:0">
+        <svg class="hero-art" viewBox="0 0 160 160" aria-hidden="true">
+          <g fill="currentColor">
+            <path d="M18 142 L70 18 h22 l52 124 h-30 L81 62 l-33 80z"/>
+            <path d="M74 142 l15-36 15 36z" opacity=".55"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="4" opacity=".35">
+            <path d="M8 152 h144"/><path d="M120 26 l22-10"/><path d="M128 44 l26-6"/><path d="M28 30 l-16-12"/>
+          </g>
+        </svg>
+        <div class="hero-kicker">WELCOME, CONTESTANT</div>
+        <h1>Win the <em>cash.</em><br>Own the arena.</h1>
+        <p>Your pocket toolkit for THE FINALS — randomize, plan and practice.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="hsStrats">0</b><span>Strategies</span></div>
+          <div class="hero-stat"><b id="hsBest">—</b><span>Best steal</span></div>
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <button class="quick purple rise" style="--i:1" data-open="randomizer"><svg class="ic"><use href="#i-dice"/></svg><span>Random&shy;izer</span></button>
+        <button class="quick blue rise" style="--i:2" data-open="strategy"><svg class="ic"><use href="#i-notebook"/></svg><span>New<br>Strategy</span></button>
+        <button class="quick yellow rise" style="--i:3" data-open="steal"><svg class="ic"><use href="#i-timer"/></svg><span>Steal<br>Timer</span></button>
+      </div>
+
+      <div id="myStrategySection">
+        <div class="section-title">
+          <h2>My Strategy <span class="count" id="stratCount">0</span></h2>
+          <button class="btn small" data-open="strategy"><svg class="ic"><use href="#i-plus"/></svg>New</button>
+        </div>
+        <div class="strat-list" id="stratList"></div>
+      </div>
+      <div id="stratEmpty" class="hidden">
+        <div class="section-title"><h2>My Strategy</h2></div>
+        <div class="empty-card rise" style="--i:4">
+          <svg class="ic"><use href="#i-notebook"/></svg>
+          <div>
+            <b>No strategies yet</b>
+            <p>Plan your next cashout. Saved notes will show up right here.</p>
+            <button class="btn small" data-open="strategy"><svg class="ic"><use href="#i-plus"/></svg>Create one</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="view" data-view="tools" id="view-tools">
+      <div class="section-title"><h2>Tools</h2></div>
+      <p class="tools-intro">Pick a tool. More gadgets are coming in future seasons.</p>
+      <div class="tool-list">
+        <button class="tool-btn purple rise" style="--i:0" data-open="randomizer">
+          <div class="tool-icon"><svg class="ic"><use href="#i-dice"/></svg></div>
+          <div class="tool-text"><b>Weapon &amp; Mode Randomizer</b><span>Let fate pick your gun and game mode.</span></div>
+          <svg class="ic tool-arrow"><use href="#i-right"/></svg>
+          <svg class="ic tool-ghost"><use href="#i-dice"/></svg>
+        </button>
+        <button class="tool-btn blue rise" style="--i:1" data-open="strategy">
+          <div class="tool-icon"><svg class="ic"><use href="#i-notebook"/></svg></div>
+          <div class="tool-text"><b>Strategy Notebook</b><span>Write &amp; sketch plays with colored pens.</span></div>
+          <svg class="ic tool-arrow"><use href="#i-right"/></svg>
+          <svg class="ic tool-ghost"><use href="#i-notebook"/></svg>
+        </button>
+        <button class="tool-btn yellow rise" style="--i:2" data-open="steal">
+          <div class="tool-icon"><svg class="ic"><use href="#i-cashbox"/></svg></div>
+          <div class="tool-text"><b>Steal SFX &amp; Timer</b><span>Loop the steal sound or train your 6s timing.</span></div>
+          <svg class="ic tool-arrow"><use href="#i-right"/></svg>
+          <svg class="ic tool-ghost"><use href="#i-timer"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section class="view" data-view="data" id="view-data">
+      <div class="section-title"><h2>Your Stats</h2></div>
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="section-title"><h2>Match Log <span class="count" id="matchCount">0</span></h2>
+        <div class="title-actions">
+          <button class="btn small scan-cta" id="scanMatchBtn"><svg class="ic"><use href="#i-camera"/></svg>Scan</button>
+          <button class="btn small" id="addMatchBtn" data-open="match"><svg class="ic"><use href="#i-plus"/></svg>Add</button>
+        </div>
+      </div>
+      <div class="card match-sum" id="matchSummary"></div>
+      <div class="strat-list match-list" id="matchList"></div>
+
+      <div class="card type-bars" id="typeBars"></div>
+      <div class="card history" id="stealHistory"></div>
+
+      <div class="section-title"><h2>Contestant Classes <span class="count">S12</span></h2></div>
+      <div id="classList"></div>
+
+      <div class="section-title"><h2>Game Modes</h2></div>
+      <div class="mode-list" id="modeList"></div>
+      <p class="note-small">Reference data mirrors the randomizer pool and may change between seasons.</p>
+    </section>
+
+    <!-- OPTIONS -->
+    <section class="view" data-view="options" id="view-options">
+      <div class="section-title"><h2>Feedback</h2></div>
+      <div class="card opt-group">
+        <button class="opt-row" data-toggle="haptics"><svg class="ic"><use href="#i-vibrate"/></svg><div class="opt-text"><b>Haptic feedback</b><span>Vibrate on taps, timer &amp; release</span></div><div class="switch"></div></button>
+        <button class="opt-row" data-toggle="reduceMotion"><svg class="ic"><use href="#i-motion"/></svg><div class="opt-text"><b>Reduce motion</b><span>Tone down UI animations</span></div><div class="switch"></div></button>
+        <div class="opt-row"><svg class="ic"><use href="#i-volume"/></svg><div class="opt-text"><b>SFX volume</b><span id="volLabel">100%</span></div><input type="range" min="0" max="100" step="5" id="volRange"></div>
+      </div>
+
+      <div class="section-title"><h2>Steal Timer</h2></div>
+      <div class="card opt-group">
+        <div class="opt-row"><svg class="ic"><use href="#i-timer"/></svg><div class="opt-text"><b>Target time</b><span>Countdown length</span></div>
+          <div class="seg" data-seg="stealTarget"><button data-v="5">5s</button><button data-v="6">6s</button><button data-v="7">7s</button><button data-v="8">8s</button></div></div>
+        <div class="opt-row"><svg class="ic"><use href="#i-target"/></svg><div class="opt-text"><b>Perfect window</b><span>Max gap counted as perfect</span></div>
+          <div class="seg" data-seg="perfectWindow"><button data-v="0.05">.05</button><button data-v="0.1">.10</button><button data-v="0.2">.20</button></div></div>
+        <button class="opt-row danger" id="resetSteal"><svg class="ic"><use href="#i-reset"/></svg><div class="opt-text"><b>Reset timer stats</b><span>Clear attempts &amp; best record</span></div></button>
+      </div>
+
+      <div class="section-title"><h2>Photo Scanner</h2></div>
+      <div class="card opt-group">
+        <button class="opt-row" id="optVisionBtn" data-open="vision"><svg class="ic"><use href="#i-camera"/></svg><div class="opt-text"><b>Vision AI setup</b><span id="optVisionSub">Not configured · Tap to set API key</span></div><svg class="ic" style="width:18px;height:18px;color:var(--ink-2)"><use href="#i-right"/></svg></button>
+      </div>
+
+      <div class="section-title"><h2>Data</h2></div>
+      <div class="card opt-group">
+        <button class="opt-row" id="exportBtn"><svg class="ic"><use href="#i-export"/></svg><div class="opt-text"><b>Export backup</b><span>Copy all strategies as text</span></div></button>
+        <button class="opt-row" id="importBtn"><svg class="ic"><use href="#i-import"/></svg><div class="opt-text"><b>Import backup</b><span>Paste a backup to restore</span></div></button>
+        <button class="opt-row danger" id="wipeBtn"><svg class="ic"><use href="#i-trash"/></svg><div class="opt-text"><b>Delete all strategies</b><span>This cannot be undone</span></div></button>
+        <button class="opt-row danger" id="wipeMatchBtn"><svg class="ic"><use href="#i-trash"/></svg><div class="opt-text"><b>Delete all match records</b><span>This cannot be undone</span></div></button>
+      </div>
+
+      <div class="about">
+        <span class="display">THE FINALS TOOLBOX</span>
+        Version 1.0.0<br>Fan-made companion app. Not affiliated with Embark Studios.
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <button class="tab active" data-tab="home"><svg class="ic"><use href="#i-home"/></svg>HOME</button>
+    <button class="tab" data-tab="tools"><svg class="ic"><use href="#i-tools"/></svg>TOOLS</button>
+    <button class="tab" data-tab="data"><svg class="ic"><use href="#i-data"/></svg>DATA</button>
+    <button class="tab" data-tab="options"><svg class="ic"><use href="#i-options"/></svg>OPTIONS</button>
+  </nav>
+</div>
+
+<!-- ================= PAGE: RANDOMIZER ================= -->
+<div class="page purple-page" id="page-randomizer">
+  <div class="page-head">
+    <button class="icon-btn" data-back><svg class="ic"><use href="#i-back"/></svg></button>
+    <h2>Weapon &amp; Mode Randomizer</h2>
+  </div>
+  <div class="page-body"><div class="frame-wrap" id="frameWrap"><div class="frame-loading">LOADING…</div></div></div>
+</div>
+
+<!-- ================= SHEET: STRATEGY TYPE ================= -->
+<div class="sheet-wrap" id="sheet-type">
+  <div class="sheet-backdrop" data-back></div>
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <h3>Choose Strategy Type</h3>
+    <p>What's the plan for this round?</p>
+    <div class="type-grid">
+      <button class="type-btn t-attack" style="--i:0" data-type="attack"><svg class="ic"><use href="#i-attack"/></svg><b>Attack &amp;<br>Steal</b><svg class="ic ghost-ic"><use href="#i-attack"/></svg></button>
+      <button class="type-btn t-defend" style="--i:1" data-type="defend"><svg class="ic"><use href="#i-shield"/></svg><b>Defend</b><svg class="ic ghost-ic"><use href="#i-shield"/></svg></button>
+      <button class="type-btn t-eliminate" style="--i:2" data-type="eliminate"><svg class="ic"><use href="#i-crosshair"/></svg><b>Eliminate</b><svg class="ic ghost-ic"><use href="#i-crosshair"/></svg></button>
+      <button class="type-btn t-others" style="--i:3" data-type="others"><svg class="ic"><use href="#i-bulb"/></svg><b>Others</b><svg class="ic ghost-ic"><use href="#i-bulb"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHEET: ADD MATCH RECORD ================= -->
+<div class="sheet-wrap" id="sheet-match">
+  <div class="sheet-backdrop" data-back></div>
+  <div class="sheet tall">
+    <div class="sheet-grip"></div>
+    <h3>Add Match Record</h3>
+    <p>Take a photo of the scoreboard or enter stats below.</p>
+
+    <div class="scan-card" id="scanCard">
+      <div class="scan-head">
+        <span class="scan-title"><svg class="ic"><use href="#i-camera"/></svg>Photo Import (Vision AI)</span>
+        <button class="scan-cfg-btn" id="openVisionCfg" data-open="vision"><svg class="ic"><use href="#i-options"/></svg><span id="scanCfgLabel">Setup</span></button>
+      </div>
+      <div class="scan-btns">
+        <button class="scan-btn primary" id="btnScanCam"><svg class="ic"><use href="#i-camera"/></svg>Take Photo</button>
+        <button class="scan-btn" id="btnScanGal"><svg class="ic"><use href="#i-image"/></svg>From Gallery</button>
+      </div>
+      <input type="file" id="scanCamInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="scanGalInput" accept="image/*" class="hidden">
+      <div class="scan-preview hidden" id="scanPreview">
+        <img id="scanThumb" alt="Scoreboard photo">
+        <div class="scan-laser hidden" id="scanLaser"><span>SCANNING SCOREBOARD…</span></div>
+      </div>
+      <div class="scan-status hidden" id="scanStatus"></div>
+    </div>
+
+    <div class="form-label">Mode</div>
+    <div class="mode-chips" id="mfModes"></div>
+
+    <div class="form-label-row"><span class="form-label">Map</span><span class="map-meta" id="mfMapMeta"></span></div>
+    <div class="map-chips" id="mfMaps"></div>
+
+    <div class="form-label">Stats</div>
+    <div class="stepper-row">
+      <div class="stepper k"><div class="st-top"><svg class="ic"><use href="#i-crosshair"/></svg><span>Kills</span></div>
+        <div class="st-ctl"><button data-step="k" data-dir="-1" aria-label="Kills minus"><svg class="ic"><use href="#i-minus"/></svg></button><input id="mfK" type="number" inputmode="numeric" min="0" max="99" value="0"><button data-step="k" data-dir="1" aria-label="Kills plus"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+      <div class="stepper r"><div class="st-top"><svg class="ic"><use href="#i-revive"/></svg><span>Revives</span></div>
+        <div class="st-ctl"><button data-step="r" data-dir="-1" aria-label="Revives minus"><svg class="ic"><use href="#i-minus"/></svg></button><input id="mfR" type="number" inputmode="numeric" min="0" max="99" value="0"><button data-step="r" data-dir="1" aria-label="Revives plus"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+      <div class="stepper d"><div class="st-top"><svg class="ic"><use href="#i-skull"/></svg><span>Deaths</span></div>
+        <div class="st-ctl"><button data-step="d" data-dir="-1" aria-label="Deaths minus"><svg class="ic"><use href="#i-minus"/></svg></button><input id="mfD" type="number" inputmode="numeric" min="0" max="99" value="0"><button data-step="d" data-dir="1" aria-label="Deaths plus"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+    </div>
+
+    <div class="form-label">Cashout</div>
+    <div class="cash-field"><svg class="ic"><use href="#i-cash"/></svg><span class="cur">$</span><input id="mfCash" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+    <div class="cash-quick" id="mfQuick">
+      <button data-add="1000" data-noh>+1K</button><button data-add="5000" data-noh>+5K</button><button data-add="10000" data-noh>+10K</button><button data-add="50000" data-noh>+50K</button><button data-add="0" data-noh>Clear</button>
+    </div>
+
+    <button class="btn red save-match" id="saveMatch"><svg class="ic"><use href="#i-check"/></svg>Save Record</button>
+  </div>
+</div>
+
+<!-- ================= SHEET: VISION AI SETUP ================= -->
+<div class="sheet-wrap" id="sheet-vision">
+  <div class="sheet-backdrop" data-back></div>
+  <div class="sheet tall">
+    <div class="sheet-grip"></div>
+    <h3>Vision AI Setup</h3>
+    <p>Stored privately on your device for scoreboard photo scanning.</p>
+
+    <div class="form-label">Provider</div>
+    <div class="mode-chips" id="vcProviders"></div>
+    <div class="vc-hint" id="vcHint"></div>
+
+    <div class="form-label">Your In-Game Name <span class="opt-tag">Recommended</span></div>
+    <input class="vc-input" id="vcPlayer" type="text" placeholder="e.g. EmbarkName#1234 (helps find your row)" autocomplete="off">
+
+    <div class="form-label">API Key</div>
+    <div class="vc-key-wrap">
+      <input class="vc-input" id="vcKey" type="password" placeholder="Paste your API key" autocomplete="off">
+      <button class="vc-eye" id="vcEye" aria-label="Toggle API key visibility"><svg class="ic"><use href="#i-eye"/></svg></button>
+    </div>
+
+    <div class="form-label">Model</div>
+    <input class="vc-input" id="vcModel" type="text" placeholder="e.g. gemini-2.5-flash" autocomplete="off">
+
+    <div id="vcUrlWrap">
+      <div class="form-label">Endpoint URL <span class="opt-tag" id="vcUrlTag">Optional proxy</span></div>
+      <input class="vc-input" id="vcUrl" type="url" placeholder="https://.../v1/chat/completions" autocomplete="off">
+    </div>
+
+    <div class="vc-test-out hidden" id="vcTestOut"></div>
+
+    <div class="vc-actions">
+      <button class="btn plain" id="vcTestBtn">Test</button>
+      <button class="btn red" id="vcSaveBtn"><svg class="ic"><use href="#i-check"/></svg>Save Setup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAGE: NOTEBOOK ================= -->
+<div class="page note-page" id="page-notebook">
+  <div class="page-head">
+    <button class="icon-btn" data-back><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="note-head-badge"><span class="type-badge" id="noteBadge"></span></div>
+    <button class="btn save-btn" id="saveNote"><svg class="ic"><use href="#i-check"/></svg>Save</button>
+  </div>
+  <div class="note-tools">
+    <div class="mode-tabs">
+      <button class="on" data-mode="type"><svg class="ic"><use href="#i-type"/></svg>TYPE</button>
+      <button data-mode="draw"><svg class="ic"><use href="#i-pen"/></svg>DRAW</button>
+    </div>
+    <div class="palette" id="palette"></div>
+  </div>
+  <div class="paper" id="paper">
+    <div class="note-editor" id="noteEditor" contenteditable="true" spellcheck="false" data-placeholder="Write your strategy… e.g. Push vault B, Heavy drops mesh shield, Light flanks for the steal."></div>
+    <div class="sketch-wrap" id="sketchWrap"><canvas id="sketchCanvas"></canvas></div>
+    <div class="paper-hint" id="paperHint"></div>
+  </div>
+</div>
+
+<!-- ================= PAGE: STEAL ================= -->
+<div class="page steal-page" id="page-steal">
+  <div class="page-head">
+    <button class="icon-btn" data-back><svg class="ic"><use href="#i-back"/></svg></button>
+    <h2>Steal SFX &amp; Timer</h2>
+  </div>
+  <div class="steal-body">
+    <div class="steal-stage" id="stealStage">
+      <div class="glow"></div>
+      <svg class="ring" id="ring" viewBox="0 0 200 200">
+        <circle class="track" cx="100" cy="100" r="92"/>
+        <g class="ticks" id="ringTicks"></g>
+        <circle class="prog" id="ringProg" cx="100" cy="100" r="92"/>
+      </svg>
+      <img class="cashbox" id="cashbox" alt="Cashbox" draggable="false">
+    </div>
+    <div class="timer-box">
+      <div class="timer-num" id="timerNum">6.00</div>
+      <div class="timer-sub" id="timerSub">Hold to steal</div>
+    </div>
+    <div class="steal-btns">
+      <button class="big-btn loop" id="loopBtn"><svg class="ic" id="loopIcon"><use href="#i-loop"/></svg><span id="loopText">Loop SFX</span><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+      <button class="big-btn hold" id="holdBtn"><span class="fillbar" id="holdFill"></span><svg class="ic"><use href="#i-hand"/></svg><span>Hold to Steal</span></button>
+    </div>
+    <div class="steal-stats" id="stealStats"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL & TOAST ================= -->
+<div class="modal-wrap" id="modal">
+  <div class="sheet-backdrop" id="modalBackdrop"></div>
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <textarea id="modalInput" class="hidden" spellcheck="false"></textarea>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+<div class="toast" id="toast"><svg class="ic"><use href="#i-check"/></svg><span id="toastText"></span></div>
+
+<script src="js/media.js"></script>
+<script src="js/randomizer.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
