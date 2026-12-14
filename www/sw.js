@@ -1,4 +1,4 @@
-﻿const CACHE = 'tf-toolbox-v11';
+﻿const CACHE = 'tf-toolbox-v13';
 const ASSETS = [
   './',
   './index.html',
