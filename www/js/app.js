@@ -36,7 +36,7 @@
   };
 
   const DEFAULT_VISION = { provider: 'gemini', apiKey: '', model: 'gemini-2.5-flash', customUrl: '', playerName: '' };
-  const DEFAULT_SETTINGS = { haptics: true, reduceMotion: false, volume: 1, stealTarget: 6, perfectWindow: 0.05, vision: Object.assign({}, DEFAULT_VISION) };
+  const DEFAULT_SETTINGS = { haptics: true, reduceMotion: false, compatInput: false, volume: 1, stealTarget: 6, perfectWindow: 0.05, matchFolded: false, vision: Object.assign({}, DEFAULT_VISION) };
   let S = Object.assign({}, DEFAULT_SETTINGS);
   let strats = [];
   let matches = [];
@@ -213,7 +213,7 @@
 
   /* ---------------- ripple + global tap haptics ---------------- */
   document.addEventListener('pointerdown', (e) => {
-    const host = e.target.closest('.tool-btn, .quick, .type-btn, .btn, .big-btn.loop, .opt-row, .chip-btn');
+    const host = e.target.closest('.tool-btn, .quick, .type-btn, .btn, .big-btn.loop, .opt-row, .chip-btn, .match-fold-bar, .match-more-btn');
     if (!host) return;
     const r = host.getBoundingClientRect();
     const size = Math.max(r.width, r.height);
@@ -329,7 +329,9 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (isModalOpen()) closeModal(null); else goBack();
+    if (isModalOpen()) closeModal(null);
+    else if (Notebook.editingLabel) Notebook.closeLabelBar();
+    else goBack();
   });
 
   /* =========================================================
@@ -372,21 +374,66 @@
   const thumbCache = new Map();
   function sketchThumb(rec) {
     const strokes = (rec.sketch && rec.sketch.s) || [];
-    if (!strokes.length) return null;
+    const labels = (rec.sketch && rec.sketch.l) || [];
+    if (!strokes.length && !labels.length) return null;
     const key = rec.id + ':' + rec.updated;
     if (thumbCache.has(key)) return thumbCache.get(key);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     strokes.forEach((s) => { if (s.e) return; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i] - s.w); x1 = Math.max(x1, s.p[i] + s.w); y0 = Math.min(y0, s.p[i + 1] - s.w); y1 = Math.max(y1, s.p[i + 1] + s.w); } });
+    labels.forEach((l) => {
+      const estW = Math.min(0.62, 0.09 + String(l.text || '').length * 0.024);
+      x0 = Math.min(x0, l.x - 0.04); x1 = Math.max(x1, l.x + estW);
+      y0 = Math.min(y0, l.y - 0.055); y1 = Math.max(y1, l.y + 0.055);
+    });
     if (x0 > x1) return null;
-    const pad = 0.04; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(1, x1 + pad); y1 += pad;
+    const pad = 0.04; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(1.15, x1 + pad); y1 += pad;
     const OUT = 640, scale = OUT / Math.max(0.3, x1 - x0);
     const c = document.createElement('canvas');
     c.width = Math.round(Math.max(0.3, x1 - x0) * scale);
-    c.height = Math.round(Math.max(0.12, y1 - y0) * scale);
+    c.height = Math.round(Math.max(0.14, y1 - y0) * scale);
     const ctx = c.getContext('2d');
     strokes.forEach((s) => drawStroke(ctx, s, scale, x0, y0));
     const out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
     const o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, c.width, c.height); o.drawImage(c, 0, 0);
+    if (labels.length) {
+      o.font = '700 20px "Google Sans Flex", system-ui, sans-serif';
+      o.textBaseline = 'middle';
+      labels.forEach((l) => {
+        const txt = String(l.text || '').trim();
+        if (!txt) return;
+        const col = safeColor(l.c || '') || '#1C0709';
+        const tw = Math.min(out.width - 56, o.measureText(txt).width);
+        const boxW = tw + 34, boxH = 34, cut = 8;
+        const rawX = (l.x - x0) * scale - 12;
+        const rawY = (l.y - y0) * scale - boxH / 2;
+        const bx = Math.max(6, Math.min(out.width - boxW - 6, rawX));
+        const by = Math.max(6, Math.min(out.height - boxH - 6, rawY));
+        o.save();
+        o.shadowColor = 'rgba(28,7,9,.16)'; o.shadowBlur = 8; o.shadowOffsetY = 3;
+        o.beginPath();
+        o.moveTo(bx, by);
+        o.lineTo(bx + boxW, by);
+        o.lineTo(bx + boxW, by + boxH - cut);
+        o.lineTo(bx + boxW - cut, by + boxH);
+        o.lineTo(bx, by + boxH);
+        o.closePath();
+        o.fillStyle = 'rgba(255,255,255,.95)';
+        o.fill();
+        o.restore();
+        o.strokeStyle = col; o.lineWidth = 2.5;
+        o.beginPath();
+        o.moveTo(bx, by);
+        o.lineTo(bx + boxW, by);
+        o.lineTo(bx + boxW, by + boxH - cut);
+        o.lineTo(bx + boxW - cut, by + boxH);
+        o.lineTo(bx, by + boxH);
+        o.closePath();
+        o.stroke();
+        o.fillStyle = col;
+        o.beginPath(); o.arc(bx + 13, by + boxH / 2, 4.5, 0, Math.PI * 2); o.fill();
+        o.fillText(txt, bx + 24, by + boxH / 2 + 0.5, out.width - 56);
+      });
+    }
     const url = out.toDataURL('image/png');
     thumbCache.set(key, url);
     return url;
@@ -400,6 +447,9 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
   }
   let flashId = null;
+  function hasSketchData(r) {
+    return !!(r && r.sketch && ((r.sketch.s && r.sketch.s.length) || (r.sketch.l && r.sketch.l.length)));
+  }
   function renderHome() {
     const list = strats.slice().sort((a, b) => b.updated - a.updated);
     $('#hsStrats').textContent = strats.length;
@@ -410,10 +460,14 @@
     const box = $('#stratList');
     box.innerHTML = list.map((r, i) => {
       const t = TYPES[r.type] || TYPES.others;
-      const hasSketch = !!(r.sketch && r.sketch.s && r.sketch.s.length);
-      const body = r.text ? r.html : (hasSketch ? 'Sketch only — tap MORE to view.' : 'Empty note');
+      const hasSketch = hasSketchData(r);
+      const strokes = (r.sketch && r.sketch.s) || [];
+      const labels = (r.sketch && r.sketch.l) || [];
+      const tagLabel = labels.length ? (strokes.length ? `Sketch +${labels.length}` : `${labels.length} note${labels.length === 1 ? '' : 's'}`) : 'Sketch';
+      const fallback = labels.length ? esc(labels.map((l) => l.text).join(' · ')) : (hasSketch ? 'Sketch only — tap MORE to view.' : 'Empty note');
+      const body = r.text ? r.html : fallback;
       return `<article class="card strat-card rise" style="--c:${t.color};--i:${Math.min(i, 8)}" data-id="${esc(r.id)}">
-        <div class="strat-head">${badgeHTML(r.type)}${hasSketch ? `<span class="sketch-tag">${icon('i-pen')}Sketch</span>` : ''}<span class="strat-date" style="margin-left:auto">${fmtDate(r.updated)}</span></div>
+        <div class="strat-head">${badgeHTML(r.type)}${hasSketch ? `<span class="sketch-tag">${icon('i-pen')}${tagLabel}</span>` : ''}<span class="strat-date" style="margin-left:auto">${fmtDate(r.updated)}</span></div>
         <div class="strat-body clamped ${r.text ? '' : 'empty'}">${body}</div>
         <div class="sketch-slot"></div>
         <div class="strat-foot">
@@ -430,7 +484,7 @@
         body.style.maxHeight = (lh * 2 + 1) + 'px';
         const rec = strats.find((s) => s.id === card.dataset.id);
         const over = body.scrollHeight > lh * 2 + 3;
-        const hasSketch = !!(rec && rec.sketch && rec.sketch.s && rec.sketch.s.length);
+        const hasSketch = hasSketchData(rec);
         if (over) body.style.webkitMaskImage = body.style.maskImage = 'linear-gradient(#000 55%, transparent)';
         $('.expand', card).classList.toggle('hidden', !(over || hasSketch));
         if (flashId && card.dataset.id === flashId) {
@@ -514,10 +568,14 @@
   const editor = $('#noteEditor');
   const canvas = $('#sketchCanvas');
   const cctx = canvas.getContext('2d');
+  const labelsLayer = $('#noteLabels');
+  const labelBar = $('#labelBar');
+  const labelInput = $('#labelInput');
+  const labelDel = $('#labelDel');
 
   const Notebook = {
-    id: null, type: 'attack', dirty: false, mode: 'type', color: PENS[0], size: 1, eraser: false,
-    strokes: [], cur: null, range: null, W: 0, H: 0, dpr: 1, draftTimer: null,
+    id: null, type: 'attack', dirty: false, composing: false, hintTimer: null, mode: 'type', color: PENS[0], size: 1, eraser: false,
+    strokes: [], labels: [], editingLabel: null, cur: null, range: null, W: 0, H: 0, dpr: 1, draftTimer: null,
 
     open(ctx) {
       const rec = ctx.id ? strats.find((s) => s.id === ctx.id) : null;
@@ -525,40 +583,82 @@
       this.id = rec ? rec.id : (draft ? draft.id : null);
       this.type = rec ? rec.type : (draft ? draft.type : ctx.type);
       editor.innerHTML = draft ? draft.html : (rec ? rec.html : '');
-      this.strokes = JSON.parse(JSON.stringify(draft ? draft.strokes : (rec && rec.sketch ? rec.sketch.s : [])));
+      this.strokes = JSON.parse(JSON.stringify(draft ? (draft.strokes || []) : (rec && rec.sketch && rec.sketch.s ? rec.sketch.s : [])));
+      this.labels = JSON.parse(JSON.stringify(draft ? (draft.labels || []) : (rec && rec.sketch && rec.sketch.l ? rec.sketch.l : [])));
+      this.editingLabel = null;
+      labelBar.classList.add('hidden');
       this.dirty = !!draft;
       this.eraser = false; this.color = PENS[0]; this.range = null;
       const t = TYPES[this.type] || TYPES.others;
       $('#noteBadge').outerHTML = `<span class="type-badge ${t.dark ? 'ink-dark' : ''}" id="noteBadge" style="--c:${t.color}">${icon(t.icon)}${esc(t.label)}</span>`;
       $('#paper').style.setProperty('--tc', t.color);
+      this.applyCompat();
       this.setMode('type', true);
+      this.resize();
+      this.renderLabels();
+      requestAnimationFrame(() => { this.resize(); this.renderLabels(); });
       this.hint();
     },
+    applyCompat() {
+      const on = !!S.compatInput;
+      $('#paper').classList.toggle('compat', on);
+      if (on) $('#noteInput').value = editor.textContent.replace(/\u200B/g, '');
+    },
+    textField() { return S.compatInput ? $('#noteInput') : editor; },
     close() {
       clearTimeout(this.draftTimer);
+      this.closeLabelBar();
       editor.blur();
-      setTimeout(() => { if (!Pages.notebook.el.classList.contains('open')) { editor.innerHTML = ''; this.strokes = []; } }, 450);
+      $('#noteInput').blur();
+      setTimeout(() => {
+        if (!Pages.notebook.el.classList.contains('open')) {
+          editor.innerHTML = ''; this.strokes = []; this.labels = []; labelsLayer.innerHTML = '';
+        }
+      }, 450);
     },
     markDirty() {
-      this.dirty = true; this.hint();
+      this.dirty = true;
+      if (!this.composing) {
+        clearTimeout(this.hintTimer);
+        this.hintTimer = setTimeout(() => { if (!this.composing) this.hint(); }, 80);
+      }
       clearTimeout(this.draftTimer);
-      this.draftTimer = setTimeout(() => Store.set(KEYS.draft, { id: this.id, type: this.type, html: sanitize(editor), strokes: this.strokes, ts: Date.now() }), 600);
+      const save = () => {
+        if (this.composing) { this.draftTimer = setTimeout(save, 600); return; }
+        Store.set(KEYS.draft, { id: this.id, type: this.type, html: sanitize(editor), strokes: this.strokes, labels: this.labels, ts: Date.now() });
+      };
+      this.draftTimer = setTimeout(save, 600);
     },
     clearDraft() { clearTimeout(this.draftTimer); Store.del(KEYS.draft); },
     hint() {
-      const n = (editor.innerText || '').replace(/\u200b/g, '').trim().length;
+      const n = (S.compatInput ? ($('#noteInput').value || '') : (editor.innerText || '')).replace(/\u200b/g, '').trim().length;
       const sc = this.strokes.length;
-      $('#paperHint').textContent = this.mode === 'type' ? `${n} chars` : `${sc} strokes`;
+      const lc = this.labels.length;
+      const parts = [];
+      if (n || this.mode === 'type') parts.push(`${n} chars`);
+      if (sc || this.mode === 'draw') parts.push(`${sc} strokes`);
+      if (lc || this.mode === 'label') parts.push(`${lc} labels`);
+      $('#paperHint').textContent = this.mode === 'label' && !lc ? 'Tap canvas to add note · Drag to move' : parts.join(' · ');
       const tb = $('.mode-tabs button[data-mode="type"]');
       const db = $('.mode-tabs button[data-mode="draw"]');
+      const lb = $('.mode-tabs button[data-mode="label"]');
       if (tb) tb.classList.toggle('has-data', n > 0);
       if (db) db.classList.toggle('has-data', sc > 0);
+      if (lb) lb.classList.toggle('has-data', lc > 0);
     },
     setMode(m, silent) {
+      if (this.mode === 'label' && m !== 'label') this.closeLabelBar();
       this.mode = m;
       $$('.mode-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
       $('#paper').classList.toggle('draw', m === 'draw');
-      if (m === 'draw') { this.eraser = false; editor.blur(); requestAnimationFrame(() => this.resize()); }
+      $('#paper').classList.toggle('label', m === 'label');
+      if (m !== 'type') {
+        this.eraser = false;
+        editor.blur(); $('#noteInput').blur();
+        requestAnimationFrame(() => { this.resize(); this.renderLabels(); });
+      } else if (!silent) {
+        this.textField().focus({ preventScroll: true });
+      }
       this.renderPalette();
       this.hint();
       if (!silent) Haptic.tap();
@@ -572,14 +672,97 @@
         h += `<button class="tool-sm ${this.eraser ? 'on' : ''}" data-tool="eraser" data-noh>${icon('i-eraser')}</button>`;
         h += `<button class="tool-sm" data-tool="undo" data-noh>${icon('i-undo')}</button>`;
         h += `<button class="tool-sm" data-tool="clear" data-noh>${icon('i-trash')}</button>`;
+      } else if (this.mode === 'label') {
+        h += '<span class="pal-sep"></span>';
+        h += `<button class="tool-sm" data-tool="undo" data-noh aria-label="Undo label">${icon('i-undo')}</button>`;
+        h += `<button class="tool-sm" data-tool="clear" data-noh aria-label="Clear labels">${icon('i-trash')}</button>`;
       }
       pal.innerHTML = h;
     },
     pickPen(c) {
       this.color = c; this.eraser = false;
-      if (this.mode === 'type') applyTextColor(c);
+      if (this.mode === 'type' && !S.compatInput) applyTextColor(c);
+      if (this.mode === 'label' && this.editingLabel) {
+        this.editingLabel.c = c;
+        labelBar.style.borderColor = c;
+        this.renderLabels();
+      }
       this.renderPalette();
       Haptic.tap();
+    },
+    openLabelBar(info) {
+      this.editingLabel = { id: info.id || null, x: info.x, y: info.y, c: info.c || this.color, text: info.text || '' };
+      if (info.c && PENS.includes(info.c)) { this.color = info.c; this.renderPalette(); }
+      labelInput.value = this.editingLabel.text;
+      labelBar.style.borderColor = this.editingLabel.c;
+      labelDel.classList.toggle('hidden', !this.editingLabel.id);
+      labelBar.classList.remove('hidden');
+      this.renderLabels();
+      requestAnimationFrame(() => labelInput.focus({ preventScroll: true }));
+    },
+    closeLabelBar() {
+      if (!this.editingLabel && labelBar.classList.contains('hidden')) return;
+      this.editingLabel = null;
+      labelInput.blur();
+      labelBar.classList.add('hidden');
+      this.renderLabels();
+    },
+    commitLabel() {
+      const ed = this.editingLabel;
+      if (!ed) return;
+      const text = labelInput.value.trim();
+      if (!text) {
+        if (ed.id) { this.deleteLabel(); return; }
+        this.closeLabelBar();
+        return;
+      }
+      if (ed.id) {
+        const rec = this.labels.find((l) => l.id === ed.id);
+        if (rec) { rec.text = text; rec.c = ed.c; }
+      } else {
+        this.labels.push({
+          id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          x: +ed.x.toFixed(4),
+          y: +ed.y.toFixed(4),
+          text,
+          c: ed.c
+        });
+      }
+      this.editingLabel = null;
+      labelInput.blur();
+      labelBar.classList.add('hidden');
+      this.renderLabels();
+      this.markDirty();
+      Haptic.medium();
+    },
+    deleteLabel() {
+      const ed = this.editingLabel;
+      if (!ed || !ed.id) return this.closeLabelBar();
+      this.labels = this.labels.filter((l) => l.id !== ed.id);
+      this.editingLabel = null;
+      labelInput.blur();
+      labelBar.classList.add('hidden');
+      this.renderLabels();
+      this.markDirty();
+      Haptic.heavy();
+    },
+    renderLabels() {
+      if (!this.W) { labelsLayer.innerHTML = ''; return; }
+      const ed = this.editingLabel;
+      const clampX = (nx) => Math.max(14, Math.min(this.W - 28, nx * this.W));
+      const clampY = (ny) => Math.max(18, Math.min((this.H || this.W) - 18, ny * this.W));
+      let html = this.labels.map((l) => {
+        const isEd = ed && ed.id === l.id;
+        const col = safeColor((isEd ? ed.c : l.c) || '') || PENS[0];
+        const txt = isEd ? (labelInput.value.trim() || l.text) : l.text;
+        return `<div class="note-label${isEd ? ' editing' : ''}" data-lid="${esc(l.id)}" style="left:${clampX(l.x).toFixed(1)}px;top:${clampY(l.y).toFixed(1)}px;--lc:${col}">${esc(txt)}</div>`;
+      }).join('');
+      if (ed && !ed.id) {
+        const col = safeColor(ed.c || '') || PENS[0];
+        const preview = labelInput.value.trim() || 'New note…';
+        html += `<div class="note-label draft-pin" style="left:${clampX(ed.x).toFixed(1)}px;top:${clampY(ed.y).toFixed(1)}px;--lc:${col}">${esc(preview)}</div>`;
+      }
+      labelsLayer.innerHTML = html;
     },
     resize() {
       const wrap = $('#sketchWrap');
@@ -635,7 +818,34 @@
     editor.style.caretColor = c;
   }
   editor.addEventListener('input', () => Notebook.markDirty());
+  editor.addEventListener('compositionstart', () => { Notebook.composing = true; });
+  editor.addEventListener('compositionend', () => { Notebook.composing = false; Notebook.hint(); });
+  // Surface the WebView build in OPTIONS so a failing device can report it.
+  (() => {
+    const el = $('#wvVer');
+    const m = navigator.userAgent.match(/Chrome\/([\d.]+)/);
+    if (el) el.textContent = 'WebView ' + (m ? m[1] : 'unknown');
+  })();
   editor.addEventListener('focus', () => { if (Notebook.color) editor.style.caretColor = Notebook.color; });
+  // Some WebView builds do not move focus into the contenteditable when the tap lands on
+  // the paper padding or the left colour stripe. Focus explicitly on any paper tap.
+  $('#paper').addEventListener('pointerup', (e) => {
+    if (Notebook.mode !== 'type') return;
+    if (S.compatInput) {
+      const ta = $('#noteInput');
+      if (e.target !== ta) ta.focus({ preventScroll: true });
+      return;
+    }
+    if (e.target.closest && e.target.closest('#noteEditor')) return;
+    editor.focus({ preventScroll: true });
+    if (!editor.textContent.replace(/\u200B/g, '').trim()) placeCaretAtEnd();
+  });
+  // Compatibility textarea: mirror plain text into the editor so saving, drafts
+  // and the home card keep working exactly as before.
+  $('#noteInput').addEventListener('input', () => {
+    editor.textContent = $('#noteInput').value;
+    Notebook.markDirty();
+  });
   editor.addEventListener('paste', (e) => {
     e.preventDefault();
     const text = (e.clipboardData || window.clipboardData).getData('text/plain');
@@ -652,8 +862,26 @@
     if (!tool) return;
     const t = tool.dataset.tool;
     if (t === 'eraser') { Notebook.eraser = !Notebook.eraser; Notebook.renderPalette(); Haptic.tap(); }
-    if (t === 'undo') { if (Notebook.strokes.length) { Notebook.strokes.pop(); Notebook.redraw(); Notebook.markDirty(); Haptic.tap(); } else Haptic.heavy(); }
+    if (t === 'undo') {
+      if (Notebook.mode === 'label') {
+        if (Notebook.labels.length) {
+          const popped = Notebook.labels.pop();
+          if (Notebook.editingLabel && Notebook.editingLabel.id === popped.id) Notebook.closeLabelBar();
+          else Notebook.renderLabels();
+          Notebook.markDirty(); Haptic.tap();
+        } else Haptic.heavy();
+        return;
+      }
+      if (Notebook.strokes.length) { Notebook.strokes.pop(); Notebook.redraw(); Notebook.markDirty(); Haptic.tap(); } else Haptic.heavy();
+    }
     if (t === 'clear') {
+      if (Notebook.mode === 'label') {
+        if (!Notebook.labels.length) return Haptic.heavy();
+        confirmBox('Clear labels?', 'All stroke notes on this page will be removed.', 'Clear').then((ok) => {
+          if (ok) { Notebook.labels = []; Notebook.closeLabelBar(); Notebook.markDirty(); Haptic.medium(); }
+        });
+        return;
+      }
       if (!Notebook.strokes.length) return Haptic.heavy();
       confirmBox('Clear sketch?', 'All strokes on this page will be erased.', 'Clear').then((ok) => {
         if (ok) { Notebook.strokes = []; Notebook.redraw(); Notebook.markDirty(); Haptic.medium(); }
@@ -662,14 +890,90 @@
   }
   // touchstart + preventDefault keeps the keyboard/caret in the editor while picking a color
   pal.addEventListener('touchstart', (e) => {
-    if (Notebook.mode !== 'type') return;
+    if (Notebook.mode !== 'type' && !(Notebook.mode === 'label' && Notebook.editingLabel && e.target.closest('[data-pen]'))) return;
     e.preventDefault(); palAction(e.target);
   }, { passive: false });
   pal.addEventListener('mousedown', (e) => e.preventDefault());
   pal.addEventListener('click', (e) => palAction(e.target));
 
   $$('.mode-tabs button').forEach((b) => b.addEventListener('click', () => Notebook.setMode(b.dataset.mode)));
-  window.addEventListener('resize', () => { if (Notebook.mode === 'draw' && Pages.notebook.el.classList.contains('open')) Notebook.resize(); });
+  window.addEventListener('resize', () => { if (Pages.notebook.el.classList.contains('open')) { Notebook.resize(); Notebook.renderLabels(); } });
+
+  // stroke labels (pin, drag, tap to edit)
+  let dragLbl = null;
+  labelsLayer.addEventListener('pointerdown', (e) => {
+    if (Notebook.mode !== 'label' || e.button > 0) return;
+    const item = e.target.closest('.note-label[data-lid]');
+    const N = Notebook;
+    if (!N.W) N.resize();
+    if (item) {
+      e.preventDefault();
+      e.stopPropagation();
+      const l = N.labels.find((x) => x.id === item.dataset.lid);
+      if (!l) return;
+      try { item.setPointerCapture(e.pointerId); } catch (er) {}
+      dragLbl = { el: item, l, pid: e.pointerId, sx: e.clientX, sy: e.clientY, ox: l.x, oy: l.y, moved: false };
+      return;
+    }
+    if (e.target.closest('.note-label')) return;
+    e.preventDefault();
+    const r = labelsLayer.getBoundingClientRect();
+    const px = Math.max(14, Math.min(r.width - 28, e.clientX - r.left));
+    const py = Math.max(18, Math.min(r.height - 18, e.clientY - r.top));
+    const nx = +(px / N.W).toFixed(4), ny = +(py / N.W).toFixed(4);
+    if (N.editingLabel && labelInput.value.trim()) N.commitLabel();
+    N.openLabelBar({ id: null, x: nx, y: ny, c: N.color, text: '' });
+    Haptic.tap();
+  });
+  labelsLayer.addEventListener('pointermove', (e) => {
+    if (!dragLbl || e.pointerId !== dragLbl.pid) return;
+    const N = Notebook;
+    const dx = e.clientX - dragLbl.sx, dy = e.clientY - dragLbl.sy;
+    if (!dragLbl.moved && Math.hypot(dx, dy) > 6) {
+      dragLbl.moved = true;
+      if (N.editingLabel) {
+        N.editingLabel = null;
+        labelInput.blur();
+        labelBar.classList.add('hidden');
+        $$('.note-label.draft-pin', labelsLayer).forEach((x) => x.remove());
+        $$('.note-label.editing', labelsLayer).forEach((x) => x.classList.remove('editing'));
+      }
+      dragLbl.el.classList.add('dragging');
+      Haptic.tap();
+    }
+    if (!dragLbl.moved) return;
+    const px = Math.max(14, Math.min(N.W - 28, dragLbl.ox * N.W + dx));
+    const py = Math.max(18, Math.min((N.H || N.W) - 18, dragLbl.oy * N.W + dy));
+    dragLbl.l.x = +(px / N.W).toFixed(4);
+    dragLbl.l.y = +(py / N.W).toFixed(4);
+    dragLbl.el.style.left = px.toFixed(1) + 'px';
+    dragLbl.el.style.top = py.toFixed(1) + 'px';
+  });
+  const endDragLbl = (e) => {
+    if (!dragLbl || e.pointerId !== dragLbl.pid) return;
+    const d = dragLbl;
+    dragLbl = null;
+    d.el.classList.remove('dragging');
+    if (d.moved) {
+      Notebook.markDirty();
+      Haptic.tap();
+    } else {
+      Notebook.openLabelBar({ id: d.l.id, x: d.l.x, y: d.l.y, c: d.l.c, text: d.l.text });
+      Haptic.tap();
+    }
+  };
+  labelsLayer.addEventListener('pointerup', endDragLbl);
+  labelsLayer.addEventListener('pointercancel', endDragLbl);
+
+  labelInput.addEventListener('input', () => {
+    if (Notebook.editingLabel) Notebook.renderLabels();
+  });
+  labelInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); Notebook.commitLabel(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); Notebook.closeLabelBar(); }
+  });
+  $('#labelOk').addEventListener('click', () => Notebook.commitLabel());
+  labelDel.addEventListener('click', () => Notebook.deleteLabel());
 
   // drawing
   let drawing = false, lastX = 0, lastY = 0;
@@ -677,10 +981,11 @@
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
     e.preventDefault();
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+    const N = Notebook;
+    if (!N.W) N.resize();
     const [x, y] = ptr(e);
     drawing = true; lastX = x; lastY = y;
-    const N = Notebook;
     N.cur = { c: N.eraser ? '#000' : N.color, w: (N.eraser ? SIZES[N.size] * 3 : SIZES[N.size]) / N.W, e: N.eraser ? 1 : 0, p: [+(x / N.W).toFixed(4), +(y / N.W).toFixed(4)] };
     cctx.setTransform(N.dpr, 0, 0, N.dpr, 0, 0);
     cctx.globalCompositeOperation = N.eraser ? 'destination-out' : 'source-over';
@@ -731,14 +1036,18 @@
 
   $('#saveNote').addEventListener('click', () => {
     const N = Notebook;
+    if (N.editingLabel && labelInput.value.trim()) N.commitLabel();
+    else N.closeLabelBar();
     const text = (editor.innerText || '').replace(/[\u00a0\u200b]/g, (m) => (m === '\u00a0' ? ' ' : '')).trim();
-    if (!text && !N.strokes.length) {
+    const hasSketch = N.strokes.length || N.labels.length;
+    if (!text && !hasSketch) {
       Haptic.heavy();
       $('#saveNote').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 });
       return toast('Write or draw something first', 'i-info');
     }
     const now = Date.now();
-    const data = { type: N.type, html: text ? sanitize(editor) : '', text, sketch: N.strokes.length ? { s: N.strokes } : null, updated: now };
+    const sketchObj = hasSketch ? Object.assign({ s: N.strokes }, N.labels.length ? { l: N.labels } : {}) : null;
+    const data = { type: N.type, html: text ? sanitize(editor) : '', text, sketch: sketchObj, updated: now };
     let rec = N.id ? strats.find((s) => s.id === N.id) : null;
     if (rec) Object.assign(rec, data);
     else { rec = Object.assign({ id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), created: now }, data); strats.push(rec); }
@@ -984,6 +1293,7 @@
       const rec = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ts: Date.now(), mode: f.mode, map: f.map, k: f.k, r: f.r, d: f.d, cash: f.cash };
       matches.push(rec); saveMatches();
       matchFlashId = rec.id;
+      if (S.matchFolded) { S.matchFolded = false; saveSettings(); }
       Haptic.pattern([18, 70, 40]);
       toast('Match record saved');
       history.back();
@@ -1229,40 +1539,120 @@
   $('#vcTestBtn').addEventListener('click', () => VisionUI.test());
   $('#vcSaveBtn').addEventListener('click', () => VisionUI.save());
 
+  const MATCH_PREVIEW = 3;
+  let matchShowAll = false;
+
+  function matchCardHTML(m, i) {
+    const dk = DARK_MODES.includes(m.mode);
+    const kd1 = (m.k / Math.max(1, m.d)).toFixed(2);
+    const mapTag = m.map ? `<span class="map-tag">${icon('i-map')}<span>${esc(m.map)}</span></span>` : '';
+    return `<article class="card strat-card match-card rise" style="--c:${MODE_COLORS[m.mode] || 'var(--red)'};--i:${Math.min(i, 8)}" data-id="${esc(m.id)}">
+      <div class="strat-head"><span class="type-badge ${dk ? 'ink-dark' : ''}">${icon('i-flag')}${esc(m.mode)}</span>${mapTag}<span class="strat-date" style="margin-left:auto">${fmtDate(m.ts)}</span></div>
+      <div class="match-stats">
+        <div class="mstat k">${icon('i-crosshair')}<b>${m.k}</b><small>Kills</small></div>
+        <div class="mstat r">${icon('i-revive')}<b>${m.r}</b><small>Revives</small></div>
+        <div class="mstat d">${icon('i-skull')}<b>${m.d}</b><small>Deaths</small></div>
+      </div>
+      <div class="match-cash">${icon('i-cash')}<b>${fmtCash(m.cash)}</b><span>cashed out</span></div>
+      <div class="strat-foot"><span class="kd-tag">K/D ${kd1}</span><span class="spacer"></span><button class="chip-btn del" data-mdel="${esc(m.id)}">${icon('i-trash')}Delete</button></div></article>`;
+  }
+
   function renderMatches() {
     const list = matches.slice().sort((a, b) => b.ts - a.ts);
     $('#matchCount').textContent = list.length;
-    const sum = $('#matchSummary'), box = $('#matchList');
+    const sum = $('#matchSummary'), box = $('#matchList'), wrap = $('#matchListWrap');
     if (!list.length) {
-      sum.innerHTML = `<div class="match-empty">${icon('i-crosshair')}<div><b>No matches logged</b><span>Tap ADD to record kills, revives, deaths and your cashout.</span></div></div>`;
+      matchShowAll = false;
+      sum.innerHTML = `<div class="match-empty">${icon('i-crosshair')}<div><b>No matches logged</b><span>Tap SCAN or ADD to record kills, revives, deaths and your cashout.</span></div></div>`;
       box.innerHTML = '';
+      wrap.classList.remove('folded');
       return;
     }
+    if (list.length <= MATCH_PREVIEW) matchShowAll = false;
+    const folded = !!S.matchFolded;
     const T = list.reduce((a, m) => ({ k: a.k + m.k, r: a.r + m.r, d: a.d + m.d, cash: a.cash + m.cash }), { k: 0, r: 0, d: 0, cash: 0 });
     const kd = (T.k / Math.max(1, T.d)).toFixed(2);
     const items = [['Matches', list.length], ['K/D', kd], ['Revives', T.r], ['Total cash', fmtCash(T.cash)], ['Avg cash', fmtCash(Math.round(T.cash / list.length))], ['Best cash', fmtCash(Math.max(...list.map((m) => m.cash)))]];
-    sum.innerHTML = `<div class="ms-grid">${items.map((it, i) => `<div class="ms-item" style="--i:${i}"><b>${it[1]}</b><small>${it[0]}</small></div>`).join('')}</div>`;
-    box.innerHTML = list.map((m, i) => {
-      const dk = DARK_MODES.includes(m.mode);
-      const kd1 = (m.k / Math.max(1, m.d)).toFixed(2);
-      const mapTag = m.map ? `<span class="map-tag">${icon('i-map')}<span>${esc(m.map)}</span></span>` : '';
-      return `<article class="card strat-card match-card rise" style="--c:${MODE_COLORS[m.mode] || 'var(--red)'};--i:${Math.min(i, 8)}" data-id="${esc(m.id)}">
-        <div class="strat-head"><span class="type-badge ${dk ? 'ink-dark' : ''}">${icon('i-flag')}${esc(m.mode)}</span>${mapTag}<span class="strat-date" style="margin-left:auto">${fmtDate(m.ts)}</span></div>
-        <div class="match-stats">
-          <div class="mstat k">${icon('i-crosshair')}<b>${m.k}</b><small>Kills</small></div>
-          <div class="mstat r">${icon('i-revive')}<b>${m.r}</b><small>Revives</small></div>
-          <div class="mstat d">${icon('i-skull')}<b>${m.d}</b><small>Deaths</small></div>
-        </div>
-        <div class="match-cash">${icon('i-cash')}<b>${fmtCash(m.cash)}</b><span>cashed out</span></div>
-        <div class="strat-foot"><span class="kd-tag">K/D ${kd1}</span><span class="spacer"></span><button class="chip-btn del" data-mdel="${esc(m.id)}">${icon('i-trash')}Delete</button></div></article>`;
-    }).join('');
+    const hiddenN = Math.max(0, list.length - MATCH_PREVIEW);
+    const statusHint = folded
+      ? `${list.length} ${list.length === 1 ? 'record' : 'records'} folded`
+      : (hiddenN && !matchShowAll ? `Showing latest ${MATCH_PREVIEW} of ${list.length}` : `Showing all ${list.length}`);
+    sum.innerHTML = `<div class="ms-grid">${items.map((it, i) => `<div class="ms-item" style="--i:${i}"><b>${it[1]}</b><small>${it[0]}</small></div>`).join('')}</div>
+      <button class="match-fold-bar ${folded ? 'folded' : ''}" id="matchFoldBar" data-noh aria-expanded="${!folded}">
+        <span class="mf-hint">${statusHint}</span>
+        <span class="mf-act"><span>${folded ? 'Expand Log' : 'Fold Log'}</span>${icon('i-down')}</span>
+      </button>`;
+
+    const head = list.slice(0, MATCH_PREVIEW);
+    const tail = list.slice(MATCH_PREVIEW);
+    let html = head.map((m, i) => matchCardHTML(m, i)).join('');
+    if (tail.length) {
+      html += `<div class="match-extra-wrap ${matchShowAll ? 'open' : ''}" id="matchExtraWrap"><div class="match-extra-inner"><div class="strat-list match-extra-list">${tail.map((m, i) => matchCardHTML(m, i)).join('')}</div></div></div>`;
+      html += `<button class="match-more-btn ${matchShowAll ? 'open' : ''}" id="matchMoreBtn" data-noh><span>${matchShowAll ? `Fold Older (${tail.length})` : `Show ${tail.length} More ${tail.length === 1 ? 'Match' : 'Matches'}`}</span>${icon('i-down')}</button>`;
+    }
+    box.innerHTML = html;
+    wrap.classList.toggle('folded', folded);
+
     if (matchFlashId) {
       const c = $(`.match-card[data-id="${matchFlashId}"]`, box);
       if (c) c.animate([{ transform: 'scale(.94)', filter: 'brightness(1.4)' }, { transform: 'scale(1.02)' }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.34,1.56,.64,1)' });
       matchFlashId = null;
     }
   }
+
+  $('#matchSummary').addEventListener('click', (e) => {
+    const bar = e.target.closest('#matchFoldBar'); if (!bar) return;
+    const willFold = !S.matchFolded;
+    S.matchFolded = willFold;
+    saveSettings();
+    const wrap = $('#matchListWrap');
+    wrap.classList.toggle('folded', willFold);
+    bar.classList.toggle('folded', willFold);
+    bar.setAttribute('aria-expanded', String(!willFold));
+    const listLen = matches.length;
+    const hiddenN = Math.max(0, listLen - MATCH_PREVIEW);
+    $('.mf-hint', bar).textContent = willFold
+      ? `${listLen} ${listLen === 1 ? 'record' : 'records'} folded`
+      : (hiddenN && !matchShowAll ? `Showing latest ${MATCH_PREVIEW} of ${listLen}` : `Showing all ${listLen}`);
+    $('.mf-act span', bar).textContent = willFold ? 'Expand Log' : 'Fold Log';
+    if (willFold) {
+      Haptic.pattern([20, 32, 10]);
+    } else {
+      Haptic.pattern([12, 36, 22]);
+      $$('#matchList > .match-card', wrap).forEach((el, i) => {
+        el.style.animation = 'none'; void el.offsetWidth;
+        el.style.setProperty('--i', i); el.style.animation = '';
+      });
+    }
+  });
+
   $('#matchList').addEventListener('click', async (e) => {
+    const more = e.target.closest('#matchMoreBtn');
+    if (more) {
+      matchShowAll = !matchShowAll;
+      const ex = $('#matchExtraWrap');
+      const tailN = Math.max(0, matches.length - MATCH_PREVIEW);
+      if (ex) ex.classList.toggle('open', matchShowAll);
+      more.classList.toggle('open', matchShowAll);
+      $('span', more).textContent = matchShowAll ? `Fold Older (${tailN})` : `Show ${tailN} More ${tailN === 1 ? 'Match' : 'Matches'}`;
+      const hint = $('#matchFoldBar .mf-hint');
+      if (hint) hint.textContent = matchShowAll ? `Showing all ${matches.length}` : `Showing latest ${MATCH_PREVIEW} of ${matches.length}`;
+      if (matchShowAll) {
+        Haptic.pattern([12, 36, 22]);
+        $$('.match-card', ex).forEach((el, i) => {
+          el.style.animation = 'none'; void el.offsetWidth;
+          el.style.setProperty('--i', Math.min(i, 8)); el.style.animation = '';
+        });
+      } else {
+        Haptic.pattern([20, 32, 10]);
+        const sumEl = $('#matchSummary');
+        const v = $('#view-data');
+        if (sumEl && v && v.scrollTop > sumEl.offsetTop) {
+          v.scrollTo({ top: Math.max(0, sumEl.offsetTop - 56), behavior: 'smooth' });
+        }
+      }
+      return;
+    }
     const b = e.target.closest('[data-mdel]'); if (!b) return;
     const id = b.dataset.mdel;
     const rec = matches.find((m) => m.id === id); if (!rec) return;
@@ -1331,6 +1721,7 @@
   }
   $$('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.toggle; S[k] = !S[k]; saveSettings(); syncOptions();
+    if (k === 'compatInput' && Pages.notebook.el.classList.contains('open')) Notebook.applyCompat();
     if (k === 'haptics' && S.haptics) Haptic.medium();
   }));
   $$('[data-seg]').forEach((g) => g.addEventListener('click', (e) => {
@@ -1376,7 +1767,14 @@
         if (!r || !r.id || !TYPES[r.type]) return;
         const i = strats.findIndex((s) => s.id === r.id);
         const tmp = document.createElement('div'); tmp.innerHTML = r.html || '';
-        const clean = { id: String(r.id), type: r.type, html: sanitize(tmp), text: String(r.text || tmp.innerText || ''), sketch: r.sketch && Array.isArray(r.sketch.s) ? r.sketch : null, created: +r.created || Date.now(), updated: +r.updated || Date.now() };
+        let cleanSketch = null;
+        if (r.sketch && (Array.isArray(r.sketch.s) || Array.isArray(r.sketch.l))) {
+          const s = Array.isArray(r.sketch.s) ? r.sketch.s : [];
+          const l = Array.isArray(r.sketch.l) ? r.sketch.l.filter((x) => x && Number.isFinite(+x.x) && Number.isFinite(+x.y) && typeof x.text === 'string' && x.text.trim())
+            .map((x, idx) => ({ id: String(x.id || ('l' + idx)), x: +x.x, y: +x.y, text: x.text.trim().slice(0, 60), c: safeColor(x.c || '') || PENS[0] })) : [];
+          if (s.length || l.length) cleanSketch = l.length ? { s, l } : { s };
+        }
+        const clean = { id: String(r.id), type: r.type, html: sanitize(tmp), text: String(r.text || tmp.innerText || ''), sketch: cleanSketch, created: +r.created || Date.now(), updated: +r.updated || Date.now() };
         if (i >= 0) strats[i] = clean; else strats.push(clean);
         n++;
       });
@@ -1441,7 +1839,7 @@
     setTimeout(() => {
       $('#splash').classList.add('gone');
       const draft = Store.get(KEYS.draft, null);
-      if (draft && (draft.html || (draft.strokes && draft.strokes.length)) && TYPES[draft.type]) {
+      if (draft && (draft.html || (draft.strokes && draft.strokes.length) || (draft.labels && draft.labels.length)) && TYPES[draft.type]) {
         modal({ title: 'Unsaved strategy', text: 'You have an unsaved strategy from last time. Restore it?',
           buttons: [{ label: 'Discard', cls: 'plain', value: false }, { label: 'Restore', cls: 'red', value: true }] })
           .then((ok) => { if (ok) openPage('notebook', { draft }); else Store.del(KEYS.draft); });
