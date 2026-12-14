@@ -42,9 +42,15 @@ body {
   font-family: var(--font-body);
   color: var(--white);
   -webkit-font-smoothing: antialiased;
-  -webkit-user-select: none; user-select: none;
+  /* Never put user-select:none on body (or any ancestor of the notebook editor):
+     several Android WebView builds still take focus and show the keyboard, but then
+     drop every IME commit, so typing inserts nothing and Enter just adds a line.
+     Selection is suppressed on the UI chrome instead. */
   -webkit-touch-callout: none;
   overscroll-behavior: none;
+}
+button, .tab, .topbar, .page-head, .tool-btn, .quick, .opt-row, .chip-btn, .type-btn {
+  -webkit-user-select: none; user-select: none;
 }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
@@ -309,36 +315,76 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; background: var
 .save-btn { height: 42px; font-size: 16px; padding: 0 16px; }
 .note-tools { flex-shrink: 0; padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
 .mode-tabs { display: flex; background: rgba(0,0,0,.18); padding: 3px; gap: 3px; align-self: flex-start; }
-.mode-tabs button { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; font-family: var(--font-display); font-weight: 900; font-size: 15px; letter-spacing: .08em; color: rgba(255,255,255,.85); transition: background .2s, color .2s; }
+.mode-tabs button { display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; font-family: var(--font-display); font-weight: 900; font-size: 14.5px; letter-spacing: .07em; color: rgba(255,255,255,.85); transition: background .2s, color .2s; }
 .mode-tabs button .ic { width: 18px; height: 18px; }
 .mode-tabs button.on { background: var(--white); color: var(--red); }
 .mode-tabs button.has-data::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); margin-left: 2px; }
 .mode-tabs button.on.has-data::after { background: var(--red); }
-.palette { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.palette { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 3px 2px; }
 .palette::-webkit-scrollbar { display: none; }
-.pen { width: 34px; height: 34px; flex-shrink: 0; position: relative; display: grid; place-items: center; transition: transform .2s var(--ease-spring); }
-.pen::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 2px var(--white), 0 2px 6px rgba(0,0,0,.3); transition: transform .25s var(--ease-spring); }
+.pen { width: 30px; height: 32px; flex-shrink: 0; position: relative; display: grid; place-items: center; transition: transform .2s var(--ease-spring); }
+.pen::before { content: ''; width: 23px; height: 23px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 2px var(--white), 0 2px 6px rgba(0,0,0,.3); transition: transform .25s var(--ease-spring); }
 .pen.on { transform: translateY(-2px); }
-.pen.on::before { transform: scale(1.18); box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--ink), 0 3px 8px rgba(0,0,0,.35); }
-.pal-sep { width: 2px; height: 26px; background: rgba(255,255,255,.4); flex-shrink: 0; margin: 0 2px; }
-.tool-sm { width: 36px; height: 36px; display: grid; place-items: center; color: var(--white); flex-shrink: 0; transition: transform .15s, background .2s; }
+.pen.on::before { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--white), 0 0 0 4.5px var(--ink), 0 3px 8px rgba(0,0,0,.35); }
+.pal-sep { width: 2px; height: 24px; background: rgba(255,255,255,.4); flex-shrink: 0; margin: 0 1px; }
+.tool-sm { width: 32px; height: 32px; display: grid; place-items: center; color: var(--white); flex-shrink: 0; transition: transform .15s, background .2s; }
 .tool-sm.on { background: var(--white); color: var(--red); }
 .tool-sm:active { transform: scale(.88); }
 .size-dot { width: 36px; height: 36px; display: grid; place-items: center; flex-shrink: 0; }
 .size-dot i { display: block; border-radius: 50%; background: var(--white); opacity: .55; transition: opacity .2s, transform .2s; }
 .size-dot.on i { opacity: 1; transform: scale(1.2); }
 .paper { flex: 1; margin: 0 12px calc(var(--safe-bottom) + 12px); position: relative; background: var(--paper); color: var(--ink); overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+/* The cut corner is painted, not clipped. clip-path on the ancestor makes editable
+   hit-testing unreliable on some WebView builds, which is why typing died on them. */
+.paper::after { content: ''; position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; z-index: 6; pointer-events: none;
+  background: linear-gradient(135deg, transparent 50%, var(--red) 50%); }
 .paper::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--tc, var(--red)); z-index: 2; }
 .note-editor { position: absolute; inset: 0; overflow-y: auto; padding: 16px 18px 40px 26px; font-size: 17px; line-height: 30px; outline: none; word-break: break-word;
-  background-image: repeating-linear-gradient(to bottom, transparent 0 29px, #F1D9DA 29px 30px); background-attachment: local; background-position: 0 16px; caret-color: var(--red); }
+  background-image: repeating-linear-gradient(to bottom, transparent 0 29px, #F1D9DA 29px 30px); background-attachment: local; background-position: 0 16px; caret-color: var(--red);
+  -webkit-user-select: text; user-select: text; }
+.note-editor * { -webkit-user-select: text; user-select: text; }
+/* Compatibility input: a real textarea for IMEs that cannot commit into
+   contenteditable (Huawei / Sogou on some WebView builds). */
+.note-input { position: absolute; inset: 0; display: none; width: 100%; height: 100%; margin: 0; padding: 16px 18px 40px 26px;
+  border: 0; outline: none; resize: none; background-color: transparent; color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 30px;
+  caret-color: var(--red); -webkit-user-select: text; user-select: text;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 29px, #F1D9DA 29px 30px); background-attachment: local; background-position: 0 16px; }
+.note-input::placeholder { color: #B9999D; }
+.paper.compat .note-editor { display: none; }
+.paper.compat .note-input { display: block; }
 .note-editor:empty::before { content: attr(data-placeholder); color: #B9999D; pointer-events: none; }
-.sketch-wrap { position: absolute; inset: 0; display: none; background-color: #fff;
-  background-image: linear-gradient(#F5E4E5 1px, transparent 1px), linear-gradient(90deg, #F5E4E5 1px, transparent 1px); background-size: 24px 24px; }
-.sketch-wrap canvas { position: absolute; left: 0; top: 0; touch-action: none; }
-.paper.draw .sketch-wrap { display: block; }
-.paper.draw .note-editor { display: none; }
-.paper-hint { position: absolute; right: 30px; bottom: 8px; font-size: 11px; font-weight: 700; color: #B9999D; letter-spacing: .06em; z-index: 3; pointer-events: none; text-transform: uppercase; }
+/* Unified page: text, pen canvas, and pinned stroke labels are always visible together */
+.sketch-wrap { position: absolute; inset: 0; display: block; z-index: 3; pointer-events: none; background: transparent; transition: background-color .2s; }
+.sketch-wrap canvas { position: absolute; left: 0; top: 0; touch-action: none; pointer-events: none; }
+.note-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.paper.draw .note-editor, .paper.draw .note-input,
+.paper.label .note-editor, .paper.label .note-input { pointer-events: none; }
+.paper.draw .sketch-wrap { pointer-events: auto; background-image: linear-gradient(rgba(232,17,45,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(232,17,45,.045) 1px, transparent 1px); background-size: 24px 24px; }
+.paper.draw .sketch-wrap canvas { pointer-events: auto; }
+.paper.label .sketch-wrap { pointer-events: auto; background-image: radial-gradient(rgba(232,17,45,.14) 1px, transparent 1px); background-size: 20px 20px; }
+.paper.label .note-labels { pointer-events: auto; }
+.note-label { position: absolute; transform: translate(-10px, -50%); display: inline-flex; align-items: center; gap: 5px; max-width: 72%; padding: 3px 9px 3px 6px;
+  background: rgba(255,255,255,.94); color: var(--lc, var(--ink)); border: 2px solid var(--lc, var(--red));
+  box-shadow: 0 3px 10px rgba(28,7,9,.16); font-size: 13px; font-weight: 700; line-height: 1.2; word-break: break-word; touch-action: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  animation: rise .26s var(--ease-spring) both; }
+.note-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lc, var(--red)); flex-shrink: 0; }
+.note-label.dragging { transform: translate(-10px, -50%) scale(1.06); box-shadow: 0 8px 18px rgba(28,7,9,.28); z-index: 4; }
+.note-label.editing { box-shadow: 0 0 0 3px rgba(232,17,45,.26), 0 6px 14px rgba(28,7,9,.22); z-index: 4; }
+.note-label.draft-pin { border-style: dashed; opacity: .9; }
+.paper.label .note-label { cursor: grab; }
+.label-bar { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 8; display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+  background: var(--white); border: 2px solid var(--red); box-shadow: 0 8px 24px rgba(28,7,9,.28);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); animation: rise .22s var(--ease-out) both; }
+.label-bar input { flex: 1; min-width: 0; height: 36px; border: 0; outline: none; background: transparent; color: var(--ink); font: 600 14.5px var(--font-body); padding: 0 4px; }
+.label-bar input::placeholder { color: #B08F94; }
+.lb-btn { width: 38px; height: 36px; display: grid; place-items: center; flex-shrink: 0; transition: transform .15s; }
+.lb-btn:active { transform: scale(.88); }
+.lb-btn.ok { background: var(--red); color: var(--white); }
+.lb-btn.del { background: #FCE8EA; color: var(--red); }
+.lb-btn .ic { width: 18px; height: 18px; }
+.paper-hint { position: absolute; right: 30px; bottom: 8px; font-size: 11px; font-weight: 700; color: #B9999D; letter-spacing: .06em; z-index: 5; pointer-events: none; text-transform: uppercase; }
 
 /* ---------- steal page ---------- */
 .page.steal-page { background: radial-gradient(120% 70% at 50% 30%, #FF3A52 0%, var(--red) 45%, var(--red-700) 100%); }
@@ -458,6 +504,28 @@ body.reduce-motion .cashbox.shake { animation: boxShake .1s linear infinite !imp
 .match-empty b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 18px; text-transform: uppercase; }
 .match-empty span { font-size: 13px; color: var(--ink-2); line-height: 1.35; display: block; margin-top: 2px; }
 .match-list { margin-top: 10px; }
+.match-list-wrap { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .38s var(--ease-out), opacity .28s ease; }
+.match-list-wrap.folded { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.match-list-inner { overflow: hidden; min-height: 0; }
+.match-fold-bar { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 10px; padding: 9px 10px 6px;
+  border-top: 1.5px solid #F3E3E4; color: var(--ink-2); text-align: left; transition: background .2s, transform .15s var(--ease-out); }
+.match-fold-bar:active { background: #FFF1F1; transform: scale(.985); }
+.mf-hint { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.mf-act { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 900; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+.mf-act .ic { width: 18px; height: 18px; transform: rotate(180deg); transition: transform .36s var(--ease-spring); }
+.match-fold-bar.folded .mf-act .ic { transform: rotate(0deg); }
+.match-extra-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: -12px; transition: grid-template-rows .42s var(--ease-out), opacity .3s ease, margin-top .36s var(--ease-out); }
+.match-extra-wrap.open { grid-template-rows: 1fr; opacity: 1; margin-top: 0; }
+.match-extra-inner { overflow: hidden; min-height: 0; }
+.match-extra-list { padding: 2px 0; }
+.match-more-btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px;
+  background: rgba(255,255,255,.95); color: var(--red); font-family: var(--font-display); font-weight: 900; font-size: 15.5px; letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  box-shadow: 0 5px 0 rgba(0,0,0,.14); transition: transform .18s var(--ease-spring), background .2s, color .2s; }
+.match-more-btn:active { transform: scale(.96); }
+.match-more-btn .ic { width: 18px; height: 18px; transition: transform .36s var(--ease-spring); }
+.match-more-btn.open { background: var(--ink); color: var(--white); }
+.match-more-btn.open .ic { transform: rotate(180deg); }
 .match-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .mstat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 10px 6px; color: var(--white);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
